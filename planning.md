@@ -1,122 +1,89 @@
 # Project 1 Planning: The Unofficial Guide
 
-> Write this document before you write any pipeline code.
-> Your spec and architecture diagram are what you'll use to direct AI tools (Claude, Copilot, etc.) to generate your implementation — the more specific they are, the more useful the generated code will be.
-> Update the Retrieval Approach and Chunking Strategy sections if you change your approach during implementation.
-> Update this file before starting any stretch features.
-
----
-
 ## Domain
 
-<!-- What domain did you choose? Why is this knowledge valuable and hard to find through official channels? -->
 
----
+This project focuses on Rutgers University campus dining reviews. The goal is to help students quickly find useful information about dining halls, food quality, breakfast options, vegetarian meals, wait times, meal plans, and overall dining experiences. Official Rutgers Dining resources provide menus and hours, but they do not capture student opinions and experiences. A Retrieval-Augmented Generation (RAG) system makes this information searchable using natural language questions.
 
 ## Documents
 
-<!-- List your specific sources: URLs, subreddit names, forum threads, or file descriptions.
-     Aim for at least 10 sources that together cover different subtopics or perspectives within your domain. -->
+The knowledge base consists of 10 text documents collected from public sources.
 
-| # | Source | Description | URL or location |
-|---|--------|-------------|-----------------|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | | | |
-| 5 | | | |
-| 6 | | | |
-| 7 | | | |
-| 8 | | | |
-| 9 | | | |
-| 10 | | | |
+Documents include:
 
----
+- Brower Commons reviews
+- Busch Dining Hall reviews
+- Livingston Dining Hall reviews
+- Neilson Dining Hall reviews
+- The Atrium reviews
+- Cafe West reviews
+- Reddit discussions about the best dining locations
+- Reddit discussions about breakfast
+- Reddit discussions about meal swipes
+- Official Rutgers Dining FAQ
 
-## Chunking Strategy
-
-<!-- How will you split documents into chunks?
-     State your chunk size (in tokens or characters), overlap size, and explain why those
-     numbers fit the structure of your documents.
-     A review-heavy corpus warrants different chunking than a long FAQ. -->
-
-**Chunk size:**
-
-**Overlap:**
-
-**Reasoning:**
-
----
-
-## Retrieval Approach
-
-<!-- Which embedding model are you using (e.g., all-MiniLM-L6-v2 via sentence-transformers)?
-     How many chunks will you retrieve per query (top-k)?
-     If you were deploying this for real users and cost wasn't a constraint, what tradeoffs
-     would you weigh in choosing a different embedding model — context length, multilingual
-     support, accuracy on domain-specific text, latency? -->
-
-**Embedding model:**
-
-**Top-k:**
-
-**Production tradeoff reflection:**
-
----
-
-## Evaluation Plan
-
-<!-- List your 5 test questions with their expected correct answers.
-     Questions should be specific enough that you can judge whether the system's response
-     is right or wrong. "What are good dining halls?" is too vague.
-     "What do students say about wait times at [dining hall name] during lunch?" is testable. -->
-
-| # | Question | Expected answer |
-|---|----------|-----------------|
-| 1 | | |
-| 2 | | |
-| 3 | | |
-| 4 | | |
-| 5 | | |
-
----
-
-## Anticipated Challenges
-
-<!-- What could go wrong? Name at least two specific risks with reasoning.
-     Consider: noisy or inconsistent documents, missing source attribution, off-topic
-     retrieval, chunks that split key information across boundaries. -->
-
-1.
-
-2.
-
----
+These documents contain student opinions, recommendations, dining experiences, and official Rutgers dining information.
 
 ## Architecture
 
-<!-- Draw a diagram of your pipeline showing the five stages:
-     Document Ingestion → Chunking → Embedding + Vector Store → Retrieval → Generation
-     Label each stage with the tool or library you're using.
-     You can use ASCII art, a Mermaid diagram, or embed a sketch as an image.
-     You'll use this diagram as context when prompting AI tools to implement each stage. -->
+                 User Question
+                       │
+                       ▼
+              Document Retrieval
+                       │
+                       ▼
+             Sentence Embeddings
+        (all-MiniLM-L6-v2)
+                       │
+                       ▼
+                 ChromaDB
+               Vector Database
+                       │
+                       ▼
+            Top-5 Relevant Chunks
+                       │
+                       ▼
+         Groq Llama-3.3-70B-Versatile
+                       │
+                       ▼
+        Final Answer + Source Documents
+## Chunking Strategy
 
----
+The documents are cleaned and divided into chunks of approximately 350 characters with a 75-character overlap. This chunk size preserves enough context for semantic search while preventing chunks from becoming too large. Overlapping text helps maintain context between neighboring chunks.
 
-## AI Tool Plan
 
-<!-- For each part of the pipeline below, describe:
-     - Which AI tool you plan to use (Claude, Copilot, ChatGPT, etc.)
-     - What you'll give it as input (which sections of this planning.md, which requirements)
-     - What you expect it to produce
-     - How you'll verify the output matches your spec
+## Embedding Model
 
-     "I'll use AI to help me code" is not a plan.
-     "I'll give Claude my Chunking Strategy section and ask it to implement chunk_text()
-     with my specified chunk size and overlap" is a plan. -->
+The project uses the sentence-transformers/all-MiniLM-L6-v2 embedding model. This model produces dense semantic embeddings that capture the meaning of each document chunk and enables efficient similarity search within the vector database.
 
-**Milestone 3 — Ingestion and chunking:**
+## Vector Database
 
-**Milestone 4 — Embedding and retrieval:**
+ChromaDB is used as the vector database. Each chunk is stored together with its embedding and metadata, including the source filename and chunk ID. When a user submits a question, the system retrieves the five most semantically similar chunks before generating an answer.
 
-**Milestone 5 — Generation and interface:**
+## Language Model
+
+The application uses Groq's Llama-3.3-70B-Versatile model for answer generation. Retrieved document chunks are provided as context, and the model is instructed to answer only using the retrieved information. If the required information is not available, the model responds that there is insufficient information in the documents.
+
+## Retrieval Strategy
+
+For each user query, the question is embedded using the same embedding model as the documents. ChromaDB performs semantic similarity search and returns the top five most relevant chunks. These retrieved chunks are then passed to the language model to generate the final answer together with source attribution.
+
+## Evaluation
+
+Five representative questions were tested.
+
+Successful Questions:
+- Which dining hall has the best breakfast?
+- What do students say about The Atrium?
+- Which place is better for vegetarian food?
+- Which dining hall is considered the most convenient?
+
+Failure Case:
+- What is the healthiest low-sodium meal at Rutgers dining halls?
+
+The system correctly answered the first four questions using the retrieved documents. For the final question, the system appropriately responded that insufficient information was available in the document collection.
+
+## Reflection
+
+The RAG pipeline successfully retrieves relevant dining reviews and generates grounded responses with source attribution. One limitation observed during testing is that some retrieved chunks are only partially relevant because several source documents contain multiple topics within the same text. Improving document quality, organizing reviews by topic, and experimenting with different chunking strategies would likely improve retrieval accuracy. Overall, the system performs well for opinion-based campus dining questions while correctly refusing to answer questions outside the available knowledge base.
+

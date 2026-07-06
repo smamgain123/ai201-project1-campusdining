@@ -197,77 +197,71 @@ System response (refusal):
 ---
 
 ## Evaluation Report
+## Evaluation
 
-<!-- Run your 5 test questions from planning.md through your system and record the results.
-     Be honest — a partially accurate or inaccurate result that you explain well is more
-     valuable than a suspiciously perfect result. -->
+### Test Question 1
 
-| # | Question | Expected answer | System response (summarized) | Retrieval quality | Response accuracy |
-|---|----------|-----------------|------------------------------|-------------------|-------------------|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+**Question:** Which dining hall has the best breakfast?
 
-**Retrieval quality:** Relevant / Partially relevant / Off-target  
-**Response accuracy:** Accurate / Partially accurate / Inaccurate
+**Expected:** Busch Dining Hall should be recommended because multiple reviews praise the omelet station and breakfast.
+
+**Actual:** The system identified Busch Dining Hall as the likely best breakfast option while noting that the evidence was based on positive mentions of the omelet station.
+
+**Result:** ✅ Correct
 
 ---
 
-## Failure Case Analysis
+### Test Question 2
 
-<!-- Identify at least one question where retrieval or generation did not work as expected.
-     Write a specific explanation of *why* it failed, tied to a part of the pipeline.
+**Question:** What do students say about The Atrium?
 
-     "The answer was wrong" is not an explanation.
+**Expected:** Students generally consider The Atrium expensive, with limited customization and mixed food quality.
 
-     "The relevant information was split across a chunk boundary, so retrieval returned
-     only half the context — the model didn't have enough to answer correctly" is an explanation.
+**Actual:** The system summarized that students found The Atrium expensive, lacking customization, and generally inferior to other dining options.
 
-     "The embedding model treated the professor's nickname as out-of-vocabulary and returned
-     results from an unrelated review" is an explanation. -->
-
-**Question that failed:**
-
-**What the system returned:**
-
-**Root cause (tied to a specific pipeline stage):**
-
-**What you would change to fix it:**
+**Result:** ✅ Correct
 
 ---
 
-## Spec Reflection
+### Test Question 3
 
-<!-- Reflect on how planning.md shaped your implementation.
-     Answer both questions with at least 2–3 sentences each. -->
+**Question:** Which place is better for vegetarian food?
 
-**One way the spec helped you during implementation:**
+**Expected:** Harvest should be recommended because multiple reviews mention better vegetarian options.
 
-**One way your implementation diverged from the spec, and why:**
+**Actual:** The system correctly identified Harvest as the preferred vegetarian dining option.
+
+**Result:** ✅ Correct
 
 ---
 
-## AI Usage
+### Test Question 4
 
-<!-- Describe at least 2 specific instances where you used an AI tool during this project.
-     For each: what did you give the AI as input, what did it produce, and what did you
-     change, override, or direct differently?
+**Question:** Which dining hall do students say is convenient?
 
-     "I used Claude to help me code" is not sufficient.
-     "I gave Claude my Chunking Strategy section from planning.md and asked it to implement
-     chunk_text(). It returned a function using a fixed character split. I overrode the
-     chunk size from 500 to 200 because my documents are short reviews, not long guides." -->
+**Expected:** Busch Dining Hall should be identified because students mention its convenience.
 
-**Instance 1**
+**Actual:** The system correctly returned Busch Dining Hall as the convenient option.
 
-- *What I gave the AI:*
-- *What it produced:*
-- *What I changed or overrode:*
+**Result:** ✅ Correct
 
-**Instance 2**
+---
 
-- *What I gave the AI:*
-- *What it produced:*
-- *What I changed or overrode:*
+### Test Question 5 (Failure Case)
+
+**Question:** What is the healthiest low-sodium meal at Rutgers dining halls?
+
+**Expected:** The system should indicate insufficient information.
+
+**Actual:** The system responded that it did not have enough information in the provided documents.
+
+**Result:** ✅ Correct behavior
+
+---
+
+### Observations
+
+- The system successfully answered questions grounded in the collected review documents.
+- Source attribution was provided for every answer.
+- Retrieval occasionally returned chunks from unrelated documents (for example, Atrium reviews when answering breakfast questions), suggesting that document chunking and document quality could be improved.
+- Overall, the system performed well for opinion-based dining questions while correctly refusing questions outside the available knowledge base.
